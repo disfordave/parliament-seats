@@ -260,7 +260,7 @@ Samples live in [`src/data/parliaments.ts`](src/data/parliaments.ts). Please fol
 
 - **Real parliaments that exist today.** No fictional, proposed or abolished ones.
 - **The current composition.** Use the seat numbers in force now, and set `updateDate` to the date they are from.
-- **The incoming composition, after an election.** Until the newly elected members take their seats, a chamber can have two samples: the outgoing composition and the incoming one, as in `United States (Senate, 2026)` and `United States (Senate, 2027)`.
+- **The incoming composition, after an election.** Until the newly elected members take their seats, a chamber can have two samples: the outgoing composition and the incoming one, as in `Spain (2023-2026)` and `Spain (2026-)`.
 - **A historical composition**, such as a landmark election, only when it adds something the current one can't. Explain why in the pull request.
 - **A source.** Link where the seat numbers come from in the pull request. (Optional, but strongly encouraged.)
 
@@ -269,12 +269,16 @@ Samples live in [`src/data/parliaments.ts`](src/data/parliaments.ts). Please fol
 - **The place's name only, without the country it is part of.**
   - ✅ `London`, `Wallonia`, `Quebec`, `Germany`
   - ❌ `London, UK`, `Wallonia, Belgium`, `Quebec, Canada`, `Germany, Europe`
-- **A short chamber name for an upper house, or when adding more than one chamber** of the same parliament, as in `United States (Senate, 2027)`, or `Australia (House)` and `Australia (Senate)`. A lower or only chamber on its own needs no chamber name, as in `Germany`.
-- **A year for any composition other than the current one**, in the same brackets, after any chamber name. The current composition has no year, unless the chamber also has an incoming one.
-  - Outgoing and incoming: the year each one sits, as in `United States (Senate, 2026)` for the Senate in office now and `United States (Senate, 2027)` for the one elected in November 2026, which takes its seats in January 2027.
-  - Historical: the year it took its seats, as in `Germany (2021)` or `Australia (House, 2022)`.
-- **`name` is in English**, and links use it (`?parliament=Germany`), so avoid renaming a sample once it is published. When the new members take their seats, the incoming sample keeps its name, year included. The outgoing one stays only if it is worth keeping as a historical composition.
-- **`localizedNames` gives the name in every other language.** Translate the place and the chamber, and keep everything else in the brackets as in English, as in `Vereinigte Staaten (Senat, 2026)` or `Deutschland (2021)`. TypeScript reports any language that is missing.
+- **A short chamber name for an upper house, or when adding more than one chamber** of the same parliament, as in `United States (Senate)`, or `Australia (House)` and `Australia (Senate)`. A lower or only chamber on its own needs no chamber name, as in `Germany`.
+- **Years for any composition other than the current one**, showing the term it sits: the year it took its seats, then a hyphen, then the year it was replaced. They go in the same brackets, after any chamber name, as in `Australia (House, 2022-2025)`. Use a plain hyphen (`-`) with no spaces, so the name is easy to type in a link. The current composition has no years, unless the chamber also has an incoming one.
+  - Outgoing: a closed range that ends the year the newly elected members take their seats, as in `Spain (2023-2026)` for the Congreso elected in July 2023, which sits until the one elected in November 2026 takes over.
+  - Incoming: an open range, from the year it takes its seats, as in `Spain (2026-)`.
+  - Historical: a closed range, as in `Germany (2021-2025)`.
+- **`name` is in English**, and links use it (`?parliament=Germany`), so avoid renaming a sample once it is published. Elections are the exception, with two renames:
+  - When an incoming composition is added, the current one gets its closed range, as in `Spain` becoming `Spain (2023-2026)`.
+  - When the new members take their seats, the incoming sample keeps its name, open range included. At the next election, close its range, as in `Spain (2026-2030)`.
+  - The outgoing composition stays only if it is worth keeping as a historical one. A link to a name that no longer exists opens the default sample.
+- **`localizedNames` gives the name in every other language.** Translate the place and the chamber, and keep everything else in the brackets as in English, as in `Spanien (2023-2026)`. TypeScript reports any language that is missing.
 - **No flags or emoji.**
 
 **Parties**

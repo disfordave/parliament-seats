@@ -30,7 +30,9 @@ const sample = (name: string) => {
 
 test("sample names follow the language", () => {
   expect(getParliamentName(sample("Germany"), "de")).toBe("Deutschland");
-  expect(getParliamentName(sample("Spain"), "tr")).toBe("İspanya");
+  expect(getParliamentName(sample("Spain (2026-)"), "tr")).toBe(
+    "İspanya (2026-)",
+  );
   expect(getParliamentName(sample("Turkey"), "tr")).toBe("Türkiye");
 });
 

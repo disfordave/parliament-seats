@@ -21,7 +21,7 @@
 import { Parliament } from "@/types";
 
 // Parliament shown when the URL doesn't ask for one (must match a `name` below)
-export const DEFAULT_PARLIAMENT = "Spain (2026-)";
+export const DEFAULT_PARLIAMENT = "Belgium";
 
 export const parliaments: Parliament[] = [
   {
@@ -389,7 +389,7 @@ export const parliaments: Parliament[] = [
       nl: "België",
       tr: "Belçika",
     },
-    updateDate: "2026-07-21",
+    updateDate: "2026-10-20",
     parties: [
       {
         id: "be-nva",
@@ -438,7 +438,7 @@ export const parliaments: Parliament[] = [
       },
       {
         id: "be-cdv",
-        name: "Christen-Democratisch en Vlaams",
+        name: "Christen-Democratisch & Vlaams",
         shortName: "CD&V",
         seats: 11,
         colour: "#ff8000",

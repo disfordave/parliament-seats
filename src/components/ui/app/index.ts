@@ -30,6 +30,7 @@ export { default as SwitchViewModeButton } from "./filters/SwitchViewModeButton"
 export { default as CoalitionBySpectrumButtons } from "./filters/CoalitionBySpectrumButtons";
 
 export { default as PartyButton } from "./parties/PartyButton";
+export { default as VacantSeatsCard } from "./parties/VacantSeatsCard";
 export { default as AddNewPartyButton } from "./parties/AddNewPartyButton";
 
 export { default as JsonShareExportButton } from "./JsonShareExportButton";

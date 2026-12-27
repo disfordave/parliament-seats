@@ -21,7 +21,8 @@
     "left": "verbleibend",
     "majority": "Mehrheit",
     "seatsLeft": "verbleibende Sitze",
-    "tieBreakingMajority": "Stichentscheid-Mehrheit"
+    "tieBreakingMajority": "Stichentscheid-Mehrheit",
+    "vacant": "Unbesetzt"
   },
   "body": {
     "allowTieBreaker": "Stichentscheid zulassen",
@@ -50,12 +51,14 @@
     "title": "Sitze aus Stimmen",
     "votes": "Stimmen oder %",
     "totalSeats": "Sitze insgesamt",
+    "totalTooLow": "Es sind bereits {filled} Sitze besetzt. Um die Gesamtzahl auf {total} zu ändern, berechnen Sie die Sitze unter „{title}“ neu.",
     "method": "Verfahren",
     "threshold": "Sperrklausel",
     "totalVotes": "Gesamtstimmen oder %",
     "thresholdExempt": "Von Sperrklausel befreit",
     "hint": "Geben Sie die Stimmen oder den Stimmenanteil jeder Partei ein und berechnen Sie dann die Sitze. Die Sperrklausel bezieht sich auf alle Stimmen, auch die nicht aufgeführter Parteien.",
     "calculate": "Sitze berechnen",
+    "recalculate": "Sitze neu berechnen",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "Hare-Niemeyer"

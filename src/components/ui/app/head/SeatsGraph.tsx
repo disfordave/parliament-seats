@@ -18,15 +18,18 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { getVacantStripeColor, getVacantStripes } from "@/components/colors";
 import {
   useAllowTieBreaker,
   useMajorityThreshold,
   useParties,
+  useSeatCounts,
   useSelectedParties,
   useI18n,
   useSortBy,
   useIsEditMode,
 } from "@/lib/zustandStore";
+import { sumSeats } from "@/utils/seatCounts";
 import { sort } from "@/utils/sort";
 import { getMajority, getSeatsNeededText } from "@/utils/getMajority";
 import { pluralize } from "@/utils/pluralize";
@@ -41,17 +44,15 @@ export default function SeatsGraph() {
   const { sortBy } = useSortBy();
   const { i } = useI18n();
 
-  const total = parties.reduce((acc, party) => acc + party.seats, 0);
-  const selectedTotal = selectedParties.reduce(
-    (acc, party) => acc + party.seats,
-    0,
-  );
+  const { total, filled, vacant } = useSeatCounts();
+  const selectedTotal = sumSeats(selectedParties);
 
   const majority = getMajority(
     total,
     selectedTotal,
     allowTieBreaker,
     majorityThreshold,
+    filled,
   );
   const thresholdPercent =
     (majorityThreshold.numerator / majorityThreshold.denominator) * 100;
@@ -145,6 +146,18 @@ export default function SeatsGraph() {
                 className={`r-0 h-full overflow-hidden text-nowrap text-ellipsis transition-[width] duration-300`}
               ></div>
             ))}
+          {vacant > 0 && (
+            <div
+              title={`${i("header.vacant")} (${vacant})`}
+              className="absolute inset-e-0 h-full"
+              style={{
+                background: getVacantStripes(
+                  getVacantStripeColor(vacant, total),
+                ),
+                width: `${(vacant / total) * 100}%`,
+              }}
+            ></div>
+          )}
           <div
             className="bg-background-elevated absolute h-full border-l-2 border-dashed border-white transition-[inset-inline-start] duration-300"
             style={{ insetInlineStart: `calc(${thresholdPercent}% - 1px)` }}

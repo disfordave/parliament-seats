@@ -21,7 +21,7 @@
 import {
   useAllowTieBreaker,
   useMajorityThreshold,
-  useParties,
+  useSeatCounts,
   useI18n,
 } from "@/lib/zustandStore";
 import {
@@ -40,7 +40,7 @@ import AllowTieBreakerButton from "./AllowTieBreakerButton";
 export default function MajorityThresholdButton() {
   const { majorityThreshold, setMajorityThreshold } = useMajorityThreshold();
   const { allowTieBreaker } = useAllowTieBreaker();
-  const { parties } = useParties();
+  const { total } = useSeatCounts();
   const { i } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [customPercent, setCustomPercent] = useState("");
@@ -53,7 +53,6 @@ export default function MajorityThresholdButton() {
     }
   }, [isOpen]);
 
-  const total = parties.reduce((acc, party) => acc + party.seats, 0);
   const thresholdConfigs = presetThresholds.map(({ id, threshold }) => ({
     id,
     label: i(`majority.${id}`),

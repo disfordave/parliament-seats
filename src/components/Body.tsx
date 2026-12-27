@@ -28,9 +28,11 @@ import {
   useSelectedParliament,
   useMajorityThreshold,
   useCustomInfo,
+  useSeatCounts,
 } from "@/lib/zustandStore";
 import {
   PartyButton,
+  VacantSeatsCard,
   MajorityThresholdButton,
   SwitchViewModeButton,
   SortButton,
@@ -45,10 +47,49 @@ import {
   PieChart,
 } from "@/components/ui/app";
 import { TrashIcon } from "@heroicons/react/20/solid";
+import { useState } from "react";
+
+const Editors = () => {
+  const { total, filled } = useSeatCounts();
+  const { selectedParliament } = useSelectedParliament();
+  // A typed total below the filled seats, kept until the seats are recalculated
+  const [draft, setDraft] = useState<{
+    value: string;
+    total: number;
+    filled: number;
+    selectedParliament: typeof selectedParliament;
+  } | null>(null);
+  // Dropped when the seats or the parliament change
+  const totalDraft =
+    draft &&
+    draft.total === total &&
+    draft.filled === filled &&
+    draft.selectedParliament === selectedParliament
+      ? draft.value
+      : null;
+  const setTotalDraft = (value: string | null) =>
+    setDraft(
+      value === null ? null : { value, total, filled, selectedParliament },
+    );
+
+  return (
+    <>
+      <ParliamentInfoEditor
+        totalDraft={totalDraft}
+        setTotalDraft={setTotalDraft}
+      />
+      <SeatAllocationEditor
+        totalDraft={totalDraft}
+        setTotalDraft={setTotalDraft}
+      />
+    </>
+  );
+};
 
 const Seats = () => {
   const { parties, setParties } = useParties();
   const { selectedParties, setSelectedParties } = useSelectedParties();
+  const { vacant } = useSeatCounts();
   const { isEditMode } = useIsEditMode();
   const { sortBy } = useSortBy();
   const { i } = useI18n();
@@ -78,12 +119,7 @@ const Seats = () => {
         <SortButton />
         <SwitchViewModeButton />
       </div>
-      {isEditMode && (
-        <>
-          <ParliamentInfoEditor />
-          <SeatAllocationEditor />
-        </>
-      )}
+      {isEditMode && <Editors />}
       <>
         <ul
           className={`xs:grid-cols-2 grid grid-cols-1 gap-4 transition-all sm:grid-cols-3 sm:gap-4 md:grid-cols-4`}
@@ -95,6 +131,11 @@ const Seats = () => {
                 <PartyButton party={party} />
               </li>
             ))}
+          {(vacant > 0 || isEditMode) && (
+            <li>
+              <VacantSeatsCard isEditMode={isEditMode} />
+            </li>
+          )}
           {isEditMode && (
             <li className="flex h-full w-full items-center justify-center">
               <AddNewPartyButton />

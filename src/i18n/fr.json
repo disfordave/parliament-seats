@@ -21,7 +21,8 @@
     "left": "restants",
     "majority": "majorité",
     "seatsLeft": "sièges restants",
-    "tieBreakingMajority": "majorité avec bris d'égalité"
+    "tieBreakingMajority": "majorité avec bris d'égalité",
+    "vacant": "Vacants"
   },
   "body": {
     "allowTieBreaker": "Autoriser le bris d'égalité",
@@ -50,12 +51,14 @@
     "title": "Sièges selon les voix",
     "votes": "Voix ou %",
     "totalSeats": "Nombre de sièges",
+    "totalTooLow": "{filled} sièges sont déjà pourvus. Pour passer le total à {total}, recalculez les sièges dans « {title} ».",
     "method": "Méthode",
     "threshold": "Seuil électoral",
     "totalVotes": "Total des voix ou %",
     "thresholdExempt": "Exempté du seuil",
     "hint": "Saisissez les voix ou le pourcentage de chaque parti, puis calculez les sièges. Le seuil tient compte de toutes les voix, y compris celles des partis non listés.",
     "calculate": "Calculer les sièges",
+    "recalculate": "Recalculer les sièges",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "Plus forts restes"

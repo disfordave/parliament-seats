@@ -19,9 +19,12 @@
 */
 
 import {
+  getVacantStripeColor,
   neutralColor,
   pieChartDarkColor,
   pieChartLightColor,
+  vacantColor,
+  vacantStripeColor,
 } from "@/components/colors";
 import { Party } from "@/types";
 import { getPartyLabel } from "@/utils/partyLabel";
@@ -47,7 +50,10 @@ export interface ImageContent {
   // In the order of the half pie
   selectedParties: Party[];
   selectedTotal: number;
+  // Includes the vacant seats
   total: number;
+  vacant: number;
+  vacantLabel: string;
   thresholdFraction: number;
   statusText: string;
   isMajority: boolean;
@@ -124,6 +130,7 @@ export function getArcSegments(
   selectedParties: Party[],
   total: number,
   emptyColour: string,
+  vacant = 0,
 ): ArcSegment[] {
   const segments: ArcSegment[] = [];
   let angle = Math.PI;
@@ -136,8 +143,13 @@ export function getArcSegments(
     }
   }
 
-  segments.push({ colour: emptyColour, start: angle, end: 2 * Math.PI });
-  return segments.filter(({ start, end }) => end - start > 0);
+  // Vacant seats stay at the right end, after the unselected ones
+  const vacantStart =
+    2 * Math.PI - (total > 0 ? (vacant / total) * Math.PI : 0);
+  segments.push({ colour: emptyColour, start: angle, end: vacantStart });
+  segments.push({ colour: vacantColor, start: vacantStart, end: 2 * Math.PI });
+  // Leaves out empty segments, allowing for rounding errors
+  return segments.filter(({ start, end }) => end - start > 1e-9);
 }
 
 // Lowercases by the language's rules, so Turkish "İ" becomes "i" rather than
@@ -192,6 +204,28 @@ function fitText(
   return `${characters.join("").trimEnd()}…`;
 }
 
+// Fills the current path with the stripes of vacant seats
+function fillVacant(
+  context: CanvasRenderingContext2D,
+  { x, y, width, height }: Box,
+  spacing: number,
+  stripeColour: string = vacantStripeColor,
+) {
+  context.save();
+  context.fillStyle = vacantColor;
+  context.fill();
+  context.clip();
+  context.strokeStyle = stripeColour;
+  context.lineWidth = spacing * 0.33;
+  context.beginPath();
+  for (let offset = spacing / 2; offset < width + height; offset += spacing) {
+    context.moveTo(x + offset, y);
+    context.lineTo(x + offset - height, y + height);
+  }
+  context.stroke();
+  context.restore();
+}
+
 function drawHalfPie(
   context: CanvasRenderingContext2D,
   box: Box,
@@ -209,12 +243,16 @@ function drawHalfPie(
     content.selectedParties,
     content.total,
     palette.empty,
+    content.vacant,
   );
   const pointAt = (angle: number, distance: number) =>
     [
       centerX + Math.cos(angle) * distance,
       centerY + Math.sin(angle) * distance,
     ] as const;
+
+  const vacantSegment =
+    content.vacant > 0 ? segments[segments.length - 1] : undefined;
 
   for (const segment of segments) {
     context.beginPath();
@@ -228,6 +266,20 @@ function drawHalfPie(
       true,
     );
     context.closePath();
+    if (segment === vacantSegment) {
+      fillVacant(
+        context,
+        {
+          x: centerX - radius,
+          y: centerY - radius,
+          width: radius * 2,
+          height: radius,
+        },
+        radius * 0.026,
+        getVacantStripeColor(content.vacant, content.total),
+      );
+      continue;
+    }
     // Colours the canvas cannot read keep the neutral one
     context.fillStyle = neutralColor;
     context.fillStyle = segment.colour;
@@ -397,19 +449,23 @@ function drawLegend(
 
   context.textBaseline = "middle";
 
-  content.parties.forEach((party, index) => {
+  const drawRow = (
+    index: number,
+    label: string,
+    seatCount: number,
+    fillDot: (x: number, y: number) => void,
+  ) => {
     const x = left + (index % columns) * (columnWidth + columnGap);
     const y = top + Math.floor(index / columns) * rowHeight + rowHeight / 2;
 
-    // Parties outside the coalition fade out
-    context.globalAlpha = selectedIds.has(party.id) ? 1 : 0.4;
-
-    context.beginPath();
-    context.arc(x + dotRadius, y, dotRadius, 0, 2 * Math.PI);
-    context.fillStyle = neutralColor;
-    context.fillStyle = party.colour;
-    context.fill();
+    const drawDotPath = () => {
+      context.beginPath();
+      context.arc(x + dotRadius, y, dotRadius, 0, 2 * Math.PI);
+    };
+    drawDotPath();
+    fillDot(x + dotRadius, y);
     // A faint ring keeps colours close to the background visible
+    drawDotPath();
     context.strokeStyle = palette.empty;
     context.lineWidth = 2;
     context.stroke();
@@ -417,7 +473,7 @@ function drawLegend(
     setFont(context, 700, fontSize, fontFamily);
     context.textAlign = "right";
     context.fillStyle = palette.text;
-    const seats = party.seats.toString();
+    const seats = seatCount.toString();
     const seatsWidth = context.measureText(seats).width;
     context.fillText(seats, x + columnWidth, y);
 
@@ -425,17 +481,43 @@ function drawLegend(
     context.textAlign = "left";
     const nameX = x + dotRadius * 2 + gap;
     context.fillText(
-      fitText(
-        context,
-        getPartyLabel(party),
-        x + columnWidth - seatsWidth - gap - nameX,
-      ),
+      fitText(context, label, x + columnWidth - seatsWidth - gap - nameX),
       nameX,
       y,
     );
+  };
+
+  content.parties.forEach((party, index) => {
+    // Parties outside the coalition fade out
+    context.globalAlpha = selectedIds.has(party.id) ? 1 : 0.4;
+    drawRow(index, getPartyLabel(party), party.seats, () => {
+      context.fillStyle = neutralColor;
+      context.fillStyle = party.colour;
+      context.fill();
+    });
   });
 
   context.globalAlpha = 1;
+
+  // Never faded, since vacant seats cannot be selected
+  if (content.vacant > 0) {
+    drawRow(
+      content.parties.length,
+      content.vacantLabel,
+      content.vacant,
+      (x, y) =>
+        fillVacant(
+          context,
+          {
+            x: x - dotRadius,
+            y: y - dotRadius,
+            width: dotRadius * 2,
+            height: dotRadius * 2,
+          },
+          dotRadius * 0.75,
+        ),
+    );
+  }
 }
 
 export function drawImage(
@@ -518,7 +600,7 @@ export function drawImage(
   const top = y === paddingTop ? paddingTop : y + gap;
   const bottom = height - paddingBottom - logoSize - gap;
   const available = bottom - top;
-  const count = content.parties.length;
+  const count = content.parties.length + (content.vacant > 0 ? 1 : 0);
 
   if (format === "wide") {
     const columnWidth = (contentWidth - gap * 2) / 2;

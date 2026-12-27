@@ -21,7 +21,8 @@
     "left": "restantes",
     "majority": "de mayoría",
     "seatsLeft": "escaños restantes",
-    "tieBreakingMajority": "Mayoría con voto de calidad"
+    "tieBreakingMajority": "Mayoría con voto de calidad",
+    "vacant": "Vacantes"
   },
   "body": {
     "allowTieBreaker": "Permitir voto de calidad",
@@ -50,12 +51,14 @@
     "title": "Escaños según los votos",
     "votes": "Votos o %",
     "totalSeats": "Total de escaños",
+    "totalTooLow": "Ya hay {filled} escaños ocupados. Para cambiar el total a {total}, recalcula los escaños en «{title}».",
     "method": "Método",
     "threshold": "Umbral electoral",
     "totalVotes": "Total de votos o %",
     "thresholdExempt": "Exento del umbral",
     "hint": "Introduce los votos o el porcentaje de voto de cada partido y calcula los escaños. El umbral se aplica sobre todos los votos, incluidos los de los partidos que no aparecen en la lista.",
     "calculate": "Calcular escaños",
+    "recalculate": "Recalcular escaños",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "Restos mayores"

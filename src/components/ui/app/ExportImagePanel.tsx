@@ -20,6 +20,7 @@
 
 import {
   useParties,
+  useSeatCounts,
   useSelectedParties,
   useSelectedParliament,
   useCustomInfo,
@@ -39,6 +40,7 @@ import {
 } from "@/utils/drawImage";
 import { getMajority, getSeatsNeededText } from "@/utils/getMajority";
 import { pluralize } from "@/utils/pluralize";
+import { sumSeats } from "@/utils/seatCounts";
 import { sort } from "@/utils/sort";
 import {
   CheckIcon,
@@ -113,16 +115,14 @@ export default function ExportImagePanel() {
     },
   ];
 
-  const total = parties.reduce((acc, party) => acc + party.seats, 0);
-  const selectedTotal = selectedParties.reduce(
-    (acc, party) => acc + party.seats,
-    0,
-  );
+  const { total, filled, vacant } = useSeatCounts();
+  const selectedTotal = sumSeats(selectedParties);
   const majority = getMajority(
     total,
     selectedTotal,
     allowTieBreaker,
     majorityThreshold,
+    filled,
   );
   const margin = pluralize(
     majority.margin,
@@ -144,6 +144,8 @@ export default function ExportImagePanel() {
     ),
     selectedTotal,
     total,
+    vacant,
+    vacantLabel: i("header.vacant"),
     thresholdFraction:
       majorityThreshold.numerator / majorityThreshold.denominator,
     // Same wording as the seats graph
@@ -171,6 +173,7 @@ export default function ExportImagePanel() {
     content.subtitle,
     content.statusText,
     content.majorityText,
+    content.vacantLabel,
     ...content.parties.map(({ name, shortName }) => name + shortName),
   ].join(" ");
 

@@ -61,6 +61,10 @@ function isMajorityThreshold(data: unknown): data is MajorityThreshold {
   );
 }
 
+function isTotalSeats(data: unknown): data is number {
+  return typeof data === "number" && Number.isInteger(data) && data > 0;
+}
+
 function isSortBy(data: unknown): data is SortByState["sortBy"] {
   return sortByKeys.some((key) => key === data);
 }
@@ -73,6 +77,7 @@ export function stringifyParliament(
   {
     name,
     updateDate,
+    total_seats,
     parties,
     selectedParties,
     majorityThreshold,
@@ -93,6 +98,7 @@ export function stringifyParliament(
     {
       name,
       updateDate,
+      total_seats,
       locale,
       majorityThreshold,
       allowTieBreaker,
@@ -124,6 +130,7 @@ export function parseParliament(data: string): ParliamentData | null {
   const {
     name = "",
     updateDate = "",
+    total_seats,
     parties,
     selectedPartyIds,
     majorityThreshold,
@@ -136,6 +143,7 @@ export function parseParliament(data: string): ParliamentData | null {
     typeof name === "string" &&
     typeof updateDate === "string" &&
     (updateDate === "" || /^\d{4}-\d{2}-\d{2}$/.test(updateDate)) &&
+    (total_seats === undefined || isTotalSeats(total_seats)) &&
     isParties(parties) &&
     (selectedPartyIds === undefined ||
       (Array.isArray(selectedPartyIds) &&
@@ -153,6 +161,7 @@ export function parseParliament(data: string): ParliamentData | null {
   return {
     name,
     updateDate,
+    total_seats,
     parties,
     // Every party is selected when the data does not say otherwise
     selectedParties: selectedPartyIds

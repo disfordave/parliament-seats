@@ -18,7 +18,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { useI18n, useParties, useSelectedParties } from "@/lib/zustandStore";
+import {
+  updateParliamentInfo,
+  useCustomInfo,
+  useI18n,
+  useParties,
+  useSeatCounts,
+  useSelectedParliament,
+  useSelectedParties,
+} from "@/lib/zustandStore";
 import {
   AllocationMethod,
   allocateSeats,
@@ -28,26 +36,34 @@ import {
   Threshold,
 } from "@/utils/allocateSeats";
 import { CalculatorIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
+import { maxSeats, parseSeats } from "@/utils/seatCounts";
 import { useState } from "react";
 
-export default function SeatAllocationEditor() {
+export default function SeatAllocationEditor({
+  totalDraft,
+  setTotalDraft,
+}: {
+  totalDraft: string | null;
+  setTotalDraft: (value: string | null) => void;
+}) {
   const { parties, setParties } = useParties();
   const { selectedParties, setSelectedParties } = useSelectedParties();
+  const { selectedParliament } = useSelectedParliament();
+  const { customInfo } = useCustomInfo();
+  const { total: currentTotal, filled } = useSeatCounts();
   const { i } = useI18n();
   // Starts collapsed, so it does not push the parties down while editing
   const [isOpen, setIsOpen] = useState(false);
-  const [totalSeats, setTotalSeats] = useState("");
   const [method, setMethod] = useState<AllocationMethod>("dHondt");
   const [threshold, setThreshold] = useState("");
   const [totalVotes, setTotalVotes] = useState("");
 
-  const currentTotal = parties.reduce((acc, party) => acc + party.seats, 0);
   const votes = parties.map((party) => party.votes ?? 0);
   const defaultTotalVotes = getDefaultTotalVotes(votes);
 
-  // Empty fields keep the current number of seats, with no threshold, out of
-  // 100 for vote shares or the votes entered for vote counts
-  const seatCount = totalSeats ? Number(totalSeats) : currentTotal;
+  // The typed total can be below the filled seats, which are recalculated
+  const seatCount = parseSeats(totalDraft ?? "") || currentTotal;
+  // Empty fields mean no threshold and the default total votes
   const thresholdPercent = threshold ? Number(threshold) : 0;
   const voteCount = totalVotes ? Number(totalVotes) : defaultTotalVotes;
   const electoralThreshold: Threshold = {
@@ -56,9 +72,8 @@ export default function SeatAllocationEditor() {
     isExempt: parties.map((party) => party.isThresholdExempt === true),
   };
   const canAllocate =
-    Number.isInteger(seatCount) &&
     seatCount > 0 &&
-    seatCount <= 99999 &&
+    seatCount <= maxSeats &&
     thresholdPercent >= 0 &&
     thresholdPercent <= 100 &&
     voteCount > 0 &&
@@ -71,6 +86,13 @@ export default function SeatAllocationEditor() {
       seats: seats[index],
     }));
 
+    // The calculated number of seats becomes the new total
+    const { total_seats } = selectedParliament ?? customInfo;
+    if (total_seats !== undefined && seatCount !== total_seats) {
+      updateParliamentInfo({ total_seats: seatCount });
+    }
+
+    setTotalDraft(null);
     setParties(newParties);
     setSelectedParties(
       selectedParties.map(
@@ -97,22 +119,6 @@ export default function SeatAllocationEditor() {
       {isOpen && (
         <>
           <div className="flex flex-wrap gap-4">
-            <label className="flex min-w-36 flex-1 flex-col gap-1">
-              <span className="text-xs opacity-75">
-                {i("allocation.totalSeats")}
-              </span>
-              <input
-                name="totalSeats"
-                type="number"
-                inputMode="numeric"
-                placeholder={currentTotal.toString()}
-                className="w-full border-b border-zinc-200 bg-transparent outline-hidden dark:border-zinc-700"
-                min={1}
-                max={99999}
-                value={totalSeats}
-                onChange={(e) => setTotalSeats(e.target.value)}
-              />
-            </label>
             <label className="flex min-w-36 flex-1 flex-col gap-1">
               <span className="text-xs opacity-75">
                 {i("allocation.method")}
@@ -177,7 +183,12 @@ export default function SeatAllocationEditor() {
             >
               <span className="flex items-center justify-center gap-1">
                 <CalculatorIcon className="size-5 shrink-0" />
-                {i("allocation.calculate")}
+                {i(
+                  filled > 0
+                    ? "allocation.recalculate"
+                    : "allocation.calculate",
+                )}{" "}
+                ({seatCount})
               </span>
             </button>
           </div>

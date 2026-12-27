@@ -37,10 +37,12 @@ import {
   I18nState,
   CustomInfoState,
   ParliamentData,
+  ParliamentInfo,
   IncludeOptions,
 } from "@/types";
 import { simpleMajority } from "@/utils/getMajority";
 import { getParliamentName } from "@/utils/parliamentTitle";
+import { getSeatCounts } from "@/utils/seatCounts";
 import { create } from "zustand";
 
 function getBrowserLocale() {
@@ -138,10 +140,33 @@ const useCustomInfo = create<CustomInfoState>((set) => ({
   setCustomInfo: (by) => set(() => ({ customInfo: by })),
 }));
 
+function useSeatCounts() {
+  const { parties } = useParties();
+  const { selectedParliament } = useSelectedParliament();
+  const { customInfo } = useCustomInfo();
+  return getSeatCounts(parties, (selectedParliament ?? customInfo).total_seats);
+}
+
+// Editing a sample turns it into custom data, named in the current language
+function updateParliamentInfo(info: Partial<ParliamentInfo>) {
+  const { selectedParliament } = useSelectedParliament.getState();
+  const { customInfo } = useCustomInfo.getState();
+  const { updateDate, total_seats } = selectedParliament ?? customInfo;
+  const name = selectedParliament
+    ? getParliamentName(selectedParliament, useI18n.getState().locale)
+    : customInfo.name;
+
+  useCustomInfo
+    .getState()
+    .setCustomInfo({ name, updateDate, total_seats, ...info });
+  useSelectedParliament.getState().setSelectedParliament(null);
+}
+
 // Loads imported or shared data, and keeps the settings it leaves out
 function importParliamentData({
   name,
   updateDate,
+  total_seats,
   parties,
   selectedParties,
   majorityThreshold,
@@ -152,7 +177,7 @@ function importParliamentData({
   useParties.getState().setParties(parties);
   useSelectedParties.getState().setSelectedParties(selectedParties);
   useSelectedParliament.getState().setSelectedParliament(null);
-  useCustomInfo.getState().setCustomInfo({ name, updateDate });
+  useCustomInfo.getState().setCustomInfo({ name, updateDate, total_seats });
 
   if (majorityThreshold) {
     useMajorityThreshold.getState().setMajorityThreshold(majorityThreshold);
@@ -174,7 +199,7 @@ function exportParliamentData(include: IncludeOptions): ParliamentData {
   const { allowTieBreaker } = useAllowTieBreaker.getState();
   const { sortBy } = useSortBy.getState();
   const { locale } = useI18n.getState();
-  const { updateDate } = selectedParliament ?? customInfo;
+  const { updateDate, total_seats } = selectedParliament ?? customInfo;
   // A sample is exported with the name it shows in the current language
   const name = selectedParliament
     ? getParliamentName(selectedParliament, locale)
@@ -183,6 +208,7 @@ function exportParliamentData(include: IncludeOptions): ParliamentData {
   return {
     name,
     updateDate,
+    total_seats,
     parties,
     selectedParties: include.selectedParties ? selectedParties : parties,
     majorityThreshold: include.majorityThreshold
@@ -205,6 +231,8 @@ export {
   useI18n,
   useSelectedParliament,
   useCustomInfo,
+  useSeatCounts,
+  updateParliamentInfo,
   importParliamentData,
   exportParliamentData,
 };

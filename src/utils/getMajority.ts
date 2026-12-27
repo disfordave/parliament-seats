@@ -68,6 +68,8 @@ export function getMajority(
   selectedSeats: number,
   allowTieBreaker: boolean = false,
   threshold: MajorityThreshold = simpleMajority,
+  // Fewer than the total when some seats are vacant
+  filledSeats: number = totalSeats,
 ): {
   seatsForMajority: number;
   status: "all" | "majority" | "tie-breaking majority" | "minority" | "none";
@@ -91,7 +93,7 @@ export function getMajority(
     totalSeats === 0 ? 0 : isQuotaEnough ? quota : quota + 1;
 
   // Selected all parties
-  if (selectedSeats === totalSeats) {
+  if (selectedSeats === filledSeats) {
     return {
       seatsForMajority: majorityThreshold,
       status: "all",

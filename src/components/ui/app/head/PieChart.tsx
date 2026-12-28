@@ -18,8 +18,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { pieChartDarkColor, pieChartLightColor } from "@/components/colors";
-import { useI18n } from "@/lib/zustandStore";
+import {
+  getVacantStripeColor,
+  pieChartDarkColor,
+  pieChartLightColor,
+  vacantColor,
+} from "@/components/colors";
+import { VacantDot } from "@/components/icons/VacantDot";
+import { useI18n, useSeatCounts } from "@/lib/zustandStore";
 import {
   IsEditModeState,
   MajorityThresholdState,
@@ -30,7 +36,9 @@ import {
 } from "@/types";
 import { getPartyLabel } from "@/utils/partyLabel";
 import { pluralize } from "@/utils/pluralize";
+import { sumSeats } from "@/utils/seatCounts";
 import { sort } from "@/utils/sort";
+import { patternLinesDef } from "@nivo/core";
 import { PieTooltipProps, ResponsivePie } from "@nivo/pie";
 import { useState, useEffect } from "react";
 
@@ -39,26 +47,32 @@ interface PieDatum {
   label: string;
   value: number;
   color: string;
-  // Left out for the empty slice of unselected seats
+  // Left out for the slices of unselected and vacant seats
   party?: Party;
 }
 
 const emptyId = "empty";
+const vacantId = "vacant";
+const vacantStripesId = "vacant-stripes";
 
-function PartyTooltip({ datum }: PieTooltipProps<PieDatum>) {
+function SeatsTooltip({ datum }: PieTooltipProps<PieDatum>) {
   const { i } = useI18n();
-  const { party } = datum.data;
-  if (!party) return null;
+  const { id, party, value, color } = datum.data;
+  if (id === emptyId) return null;
 
   return (
     <div className="flex items-center gap-2 rounded-2xl border-2 border-zinc-200 bg-white px-2.5 py-1 text-sm text-nowrap text-zinc-950 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
-      <span
-        className="size-3 shrink-0 rounded-full"
-        style={{ backgroundColor: party.colour }}
-      ></span>
-      <span>{getPartyLabel(party)}</span>
+      {party ? (
+        <span
+          className="size-3 shrink-0 rounded-full"
+          style={{ backgroundColor: color }}
+        ></span>
+      ) : (
+        <VacantDot className="size-3" />
+      )}
+      <span>{party ? getPartyLabel(party) : i("header.vacant")}</span>
       <span className="font-semibold tabular-nums">
-        {pluralize(party.seats, i("header.seat"), i("header.seats"))}
+        {pluralize(value, i("header.seat"), i("header.seats"))}
       </span>
     </div>
   );
@@ -77,9 +91,11 @@ export default function PieChart({
   sortBy: SortByState["sortBy"];
   majorityThreshold: MajorityThresholdState["majorityThreshold"];
 }) {
+  const { i } = useI18n();
   const [isDarkMode, setIsDarkMode] = useState(
     document.documentElement.classList.contains("dark"),
   );
+  const { total, filled, vacant } = useSeatCounts();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -110,11 +126,20 @@ export default function PieChart({
           {
             id: emptyId,
             label: emptyId,
-            value:
-              parties.reduce((acc, party) => acc + party.seats, 0) -
-              selectedParties.reduce((acc, party) => acc + party.seats, 0),
+            value: filled - sumSeats(selectedParties),
             color: isDarkMode ? pieChartDarkColor : pieChartLightColor,
           },
+          // Last, so vacant seats stay at the right end
+          ...(vacant > 0
+            ? [
+                {
+                  id: vacantId,
+                  label: i("header.vacant"),
+                  value: vacant,
+                  color: vacantColor,
+                },
+              ]
+            : []),
         ]}
         padAngle={0}
         startAngle={-90}
@@ -123,13 +148,23 @@ export default function PieChart({
         sortByValue={false}
         innerRadius={0.35}
         colors={{ datum: "data.color" }}
+        defs={[
+          patternLinesDef(vacantStripesId, {
+            background: vacantColor,
+            color: getVacantStripeColor(vacant, total),
+            lineWidth: 3,
+            spacing: 9,
+            rotation: -45,
+          }),
+        ]}
+        fill={[{ match: { id: vacantId }, id: vacantStripesId }]}
         // Grows inwards, since the margin leaves no room to grow outwards
         activeInnerRadiusOffset={8}
         activeId={activeId}
         onActiveIdChange={(id) =>
           setActiveId(id === null || id === emptyId ? null : String(id))
         }
-        tooltip={PartyTooltip}
+        tooltip={SeatsTooltip}
         enableArcLinkLabels={false}
         arcLinkLabelsSkipAngle={10}
         arcLinkLabelsTextColor="#333333"

@@ -25,7 +25,12 @@ import {
   MinusCircleIcon,
   PlusCircleIcon,
 } from "@heroicons/react/20/solid";
-import { PartyButton, PieChart, SeatsGraph } from "@/components/ui/app";
+import {
+  PartyButton,
+  PieChart,
+  SeatsGraph,
+  VacantSeatsCard,
+} from "@/components/ui/app";
 import { Logo } from "@/components/icons/Logo";
 import {
   useParties,
@@ -36,6 +41,7 @@ import {
   useAllowTieBreaker,
   useSortBy,
   useI18n,
+  useSeatCounts,
   exportParliamentData,
 } from "@/lib/zustandStore";
 import { ParliamentData } from "@/types";
@@ -68,6 +74,7 @@ export default function Embed({
   const { majorityThreshold } = useMajorityThreshold();
   const { allowTieBreaker } = useAllowTieBreaker();
   const { sortBy } = useSortBy();
+  const { vacant } = useSeatCounts();
   const { i, locale } = useI18n();
   const [fullVersionLink, setFullVersionLink] = useState<string>();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -183,6 +190,11 @@ export default function Embed({
                   <PartyButton party={party} />
                 </li>
               ))}
+            {vacant > 0 && (
+              <li>
+                <VacantSeatsCard />
+              </li>
+            )}
           </ul>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {buttonConfigurations.map((buttonConfig) => (

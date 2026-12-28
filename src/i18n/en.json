@@ -21,7 +21,8 @@
     "left": "left",
     "majority": "majority",
     "seatsLeft": "seats left",
-    "tieBreakingMajority": "Tie-breaking majority"
+    "tieBreakingMajority": "Tie-breaking majority",
+    "vacant": "Vacant"
   },
   "body": {
     "allowTieBreaker": "Allow tie breaker",
@@ -50,12 +51,14 @@
     "title": "Seats from votes",
     "votes": "Votes or %",
     "totalSeats": "Total seats",
+    "totalTooLow": "{filled} seats are already filled. To change the total to {total}, recalculate the seats under “{title}”.",
     "method": "Method",
     "threshold": "Electoral threshold",
     "totalVotes": "Total votes or %",
     "thresholdExempt": "Exempt from threshold",
     "hint": "Enter each party's votes or vote share, then calculate the seats. The threshold counts all votes, including those for parties not listed.",
     "calculate": "Calculate seats",
+    "recalculate": "Recalculate seats",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "Largest remainder"

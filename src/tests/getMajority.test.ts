@@ -225,3 +225,13 @@ test("every language has the seats needed wording, with its placeholders", () =>
     expect(header.seatsForThreshold).toContain("{threshold}");
   }
 });
+
+test("selecting every filled seat counts as all when seats are vacant", () => {
+  const half = { numerator: 1, denominator: 2 };
+  expect(getMajority(600, 592, false, half, 592).status).toBe("all");
+  expect(getMajority(600, 300, false, half, 592)).toEqual({
+    seatsForMajority: 301,
+    status: "minority",
+    margin: 1,
+  });
+});

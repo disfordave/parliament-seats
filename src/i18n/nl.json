@@ -21,7 +21,8 @@
     "left": "resterend",
     "majority": "Meerderheid",
     "seatsLeft": "resterende zetels",
-    "tieBreakingMajority": "Beslissende meerderheid"
+    "tieBreakingMajority": "Beslissende meerderheid",
+    "vacant": "Vacant"
   },
   "body": {
     "allowTieBreaker": "Gelijkmakende stem toestaan",
@@ -50,12 +51,14 @@
     "title": "Zetels uit stemmen",
     "votes": "Stemmen of %",
     "totalSeats": "Totaal aantal zetels",
+    "totalTooLow": "Er zijn al {filled} zetels bezet. Bereken de zetels opnieuw onder ‘{title}’ om het totaal te wijzigen in {total}.",
     "method": "Methode",
     "threshold": "Kiesdrempel",
     "totalVotes": "Totaal stemmen of %",
     "thresholdExempt": "Vrijgesteld van drempel",
     "hint": "Vul de stemmen of het stempercentage van elke partij in en bereken dan de zetels. De drempel telt alle stemmen mee, ook die voor partijen die niet in de lijst staan.",
     "calculate": "Zetels berekenen",
+    "recalculate": "Zetels opnieuw berekenen",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "Grootste overschot"

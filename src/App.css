@@ -18,6 +18,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+/* Hides the arrows of number fields, in Firefox and then in other browsers */
+input[type="number"] {
+  appearance: textfield;
+}
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;

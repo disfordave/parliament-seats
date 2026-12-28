@@ -89,3 +89,13 @@ test("image file names come from the title", () => {
     "ispanya-square.png",
   );
 });
+
+test("half pie ends with the vacant seats", () => {
+  const colours = (seats: number) =>
+    getArcSegments([party("a", seats, "#f00")], 600, "grey", 8).map(
+      ({ colour }) => colour,
+    );
+
+  expect(colours(300)).toEqual(["#f00", "grey", "#000000"]);
+  expect(colours(592)).toEqual(["#f00", "#000000"]);
+});

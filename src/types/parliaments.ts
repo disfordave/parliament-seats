@@ -30,9 +30,14 @@ export interface Parliament {
   localizedNames: Record<Exclude<Locale, typeof defaultLocale>, string>;
   parties: Party[];
   updateDate: string;
+  // All seats by law, including vacant ones. Left out when every seat is filled
+  total_seats?: number;
 }
 
-export type ParliamentInfo = Pick<Parliament, "name" | "updateDate">;
+export type ParliamentInfo = Pick<
+  Parliament,
+  "name" | "updateDate" | "total_seats"
+>;
 
 export interface ParliamentData extends ParliamentInfo {
   parties: Party[];

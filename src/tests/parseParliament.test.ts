@@ -267,3 +267,14 @@ test("throws for text that is not JSON", () => {
   expect(() => parseParliament("[{")).toThrow();
   expect(() => parseParliament("Alpha Party")).toThrow();
 });
+
+test("round-trips the total seats and rejects invalid ones", () => {
+  const withTotal = { ...parliament, total_seats: 40 };
+  expect(parseParliament(stringifyParliament(withTotal))).toEqual(withTotal);
+
+  for (const total_seats of [0, -1, 1.5, "40", null]) {
+    expect(
+      parseParliament(JSON.stringify({ parties: [partyA], total_seats })),
+    ).toBeNull();
+  }
+});

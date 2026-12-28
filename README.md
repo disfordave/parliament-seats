@@ -49,6 +49,23 @@ Tie-breaking is treated as a **vote outcome rule**, not as an additional seat.
 
 ---
 
+## Vacant seats
+
+Seats can be empty for a while, such as after a resignation or a death. Majorities can still be counted from **every seat a parliament has**, so they stay the same however many seats are vacant:
+
+| Parliament     | Seats | Absolute majority |
+| -------------- | ----- | ----------------- |
+| European Union | 720   | 361               |
+| Turkey         | 600   | 301               |
+| France         | 577   | 289               |
+| Canada         | 343   | 172               |
+
+Vacant seats have black and grey stripes. They are at the right end of the half circle and the bar, and last in the party list, where they cannot be selected for a coalition.
+
+In edit mode, the total and the vacant seats can be changed for any parliament, including custom ones. In JSON files, the total is `total_seats`. Without it, the total is the sum of the parties' seats, and no seats are vacant.
+
+---
+
 ## Sample parliaments
 
 Includes sample parliamentary structures such as:
@@ -88,7 +105,7 @@ Seat distributions are displayed using:
 - pie charts for seat distribution
 - majority threshold indicators
 
-Hovering over (or tapping) the half pie shows each party's short name and seat count.
+Hovering over (or tapping) the half circle shows each party's short name and seat count.
 
 Visualisations update instantly when party data changes.
 
@@ -98,7 +115,9 @@ Visualisations update instantly when party data changes.
 
 In edit mode, each party can be given a vote count or a vote share, and the seats are calculated from them with the **D'Hondt**, **Sainte-Laguë**, or **largest remainder** (Hare) method.
 
-Set the total number of seats and, optionally, an **electoral threshold**: parties below that percentage of the votes get no seats, and their seats go to the parties that pass it. As in Germany, the threshold counts all votes, so a party with 4.98% misses a 5% threshold even when the parties that won no seats are not listed. Vote shares are out of 100, and for vote counts the total votes can be set to include the parties that are not listed. Parties can be marked **exempt from the threshold**, like national minority parties such as the SSW in Germany.
+Set the total number of seats next to the title. A total below the seats already filled applies once the seats are recalculated.
+
+An **electoral threshold** is optional: parties below that percentage of the votes get no seats, and their seats go to the parties that pass it. As in Germany, the threshold counts all votes, so a party with 4.98% misses a 5% threshold even when the parties that won no seats are not listed. Vote shares are out of 100, and for vote counts the total votes can be set to include the parties that are not listed. Parties can be marked **exempt from the threshold**, like national minority parties such as the SSW in Germany.
 
 ---
 
@@ -280,6 +299,11 @@ Samples live in [`src/data/parliaments.ts`](src/data/parliaments.ts). Please fol
   - The outgoing composition stays only if it is worth keeping as a historical one. A link to a name that no longer exists opens the default sample.
 - **`localizedNames` gives the name in every other language.** Translate the place and the chamber, and keep everything else in the brackets as in English, as in `Spanien (2023-2026)`. TypeScript reports any language that is missing.
 - **No flags or emoji.**
+
+**Seats**
+
+- **`total_seats` when some seats are vacant**: the number of seats the chamber has by law, as in `577` for France or `343` for Canada. Leave it out when every seat is filled, or when majorities are counted from the filled seats only.
+- **A seat is only vacant when nobody holds it.** Members who were elected but do not sit, such as those of Sinn Féin in the United Kingdom, do not leave a vacant seat.
 
 **Parties**
 

@@ -21,7 +21,8 @@
     "left": "kaldı",
     "majority": "çoğunluk",
     "seatsLeft": "sandalye kaldı",
-    "tieBreakingMajority": "Belirleyici oyla çoğunluk"
+    "tieBreakingMajority": "Belirleyici oyla çoğunluk",
+    "vacant": "Boş"
   },
   "body": {
     "allowTieBreaker": "Belirleyici oya izin ver",
@@ -50,12 +51,14 @@
     "title": "Oylardan sandalye",
     "votes": "Oy veya %",
     "totalSeats": "Toplam sandalye",
+    "totalTooLow": "{filled} sandalye zaten dolu. Toplamı {total} yapmak için “{title}” bölümünde sandalyeleri yeniden hesaplayın.",
     "method": "Yöntem",
     "threshold": "Seçim barajı",
     "totalVotes": "Toplam oy veya %",
     "thresholdExempt": "Barajdan muaf",
     "hint": "Her partinin oy sayısını veya oy oranını girin, ardından sandalyeleri hesaplayın. Baraj, listede olmayan partiler dahil tüm oylara göre hesaplanır.",
     "calculate": "Sandalyeleri hesapla",
+    "recalculate": "Sandalyeleri yeniden hesapla",
     "dHondt": "D'Hondt",
     "sainteLague": "Sainte-Laguë",
     "largestRemainder": "En büyük kalan"
